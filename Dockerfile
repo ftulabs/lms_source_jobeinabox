@@ -12,7 +12,7 @@ LABEL \
     org.opencontainers.image.documentation="https://github.com/trampgeek/jobeinabox" \
     org.opencontainers.image.source="https://github.com/trampgeek/jobeinabox"
 
-ARG TZ=Pacific/Auckland
+ARG TZ=Asia/Ho_Chi_Minh
 ARG JOBE_VERSION=master
 # Set up the (apache) environment variables
 ENV APACHE_RUN_USER=www-data
@@ -26,6 +26,18 @@ ENV LANG=C.UTF-8
 COPY 000-jobe.conf /
 # Copy test script
 COPY container-test.sh /
+
+# Update package repositories and install our Python libs
+RUN apt-get update && \
+    apt-get --no-install-recommends install -yq \
+    python3-dateutil \
+    python3-numpy \
+    python3-pandas \
+    python3-sklearn \
+    python3-matplotlib \ 
+    python3-opencv \
+    python3-requests \
+    python-as-python3
 
 # Mount secrets
 # Set timezone
@@ -41,7 +53,6 @@ RUN --mount=type=secret,id=api_keys \
     export API_KEYS=`cat /run/secrets/api_keys | tr '\n' ' '` && \
     ln -snf /usr/share/zoneinfo/"$TZ" /etc/localtime && \
     echo "$TZ" > /etc/timezone && \
-    apt-get update && \
     apt-get --no-install-recommends install -yq \
         acl \
         apache2 \
